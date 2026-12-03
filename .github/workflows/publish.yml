@@ -1,0 +1,110 @@
+# Publishes the registry on GitHub Pages (Tern's spec 0024): each plugin
+# version is packed and signed once and kept as a release
+# `<id>-<version>`; the site is then put together from every release.
+# Nothing binary is committed to git.
+#
+# The signing key is the `REGISTRY_SIGNING_KEY` secret of the
+# `registry-signing` environment, which only `main` may use. Pull requests
+# run the check alone and never reach a secret.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, so two pushes can't both release a version.
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
+      - run: python3 tools/registry.py check
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: registry-signing
+    permissions:
+      contents: write # creates the releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
+
+      - name: Download every published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p released
+          gh release list -R "$GITHUB_REPOSITORY" --limit 1000 --exclude-drafts \
+            --json tagName --jq '.[].tagName' | while read -r tag; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" --dir released \
+              --pattern '*.zip' --pattern '*.sig'
+          done
+
+      - name: Pack the versions that aren't published yet
+        run: python3 tools/registry.py pack released new
+
+      # The key exists as a file only for this step and is never printed.
+      - name: Sign them
+        env:
+          KEY: ${{ secrets.REGISTRY_SIGNING_KEY }}
+        run: |
+          if ! ls new/*.zip >/dev/null 2>&1; then
+            echo "Nothing new to sign."
+            exit 0
+          fi
+          if [ -z "$KEY" ]; then
+            echo "::error::No REGISTRY_SIGNING_KEY secret in the registry-signing environment."
+            exit 1
+          fi
+          export SIGNING_KEY_FILE="$RUNNER_TEMP/signing-key.pem"
+          trap 'rm -f "$SIGNING_KEY_FILE"' EXIT
+          (umask 077 && printf '%s\n' "$KEY" > "$SIGNING_KEY_FILE")
+          python3 tools/registry.py sign new
+
+      - name: Release them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for zip in new/*.zip; do
+            [ -e "$zip" ] || continue
+            tag=$(basename "$zip" .zip)
+            gh release create "$tag" "$zip" "new/$tag.sig" -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "$tag" --notes "Published by the registry's pipeline."
+            cp "$zip" "new/$tag.sig" released/
+          done
+
+      - name: Build the site
+        run: python3 tools/registry.py site released site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
