@@ -55,7 +55,9 @@ def fail(message):
 
 
 def ordered(version):
-    return tuple(int(part) for part in version.split("."))
+    """As Tern compares versions: number by number, so 1.4 equals 1.4.0."""
+    numbers = [int(part) for part in version.split(".")]
+    return tuple(numbers + [0] * (3 - len(numbers)))
 
 
 def manifest(text, where):
