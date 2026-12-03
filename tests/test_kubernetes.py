@@ -1,4 +1,4 @@
-"""The Kubernetes plugin against the acceptance criteria of Tern's spec 0026.
+"""The Kubernetes plugin against the acceptance criteria of spec/kubernetes.md.
 
 Two groups: the panel driven over the plugin protocol with a fake cluster,
 and the real `Cluster` against a fake API server on 127.0.0.1. Nothing here

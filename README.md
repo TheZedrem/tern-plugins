@@ -23,6 +23,14 @@ A plugin is a program that runs with your rights. Tern lists a newly
 installed plugin as disabled and shows its command line before you
 enable it.
 
+## Specs
+
+Each plugin's behavior is pinned in [`spec/<id>.md`](spec/) before it is
+built, in the format of Tern's specs and its `write-spec` skill. A
+`spec NNNN` in them is one of [Tern's specs](https://github.com/TheZedrem/tern/tree/main/spec);
+the tasks they name are in Tern's `tasks/`. `spec/` isn't part of any
+published zip.
+
 ## What is published
 
 ```
