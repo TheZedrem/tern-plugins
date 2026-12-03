@@ -31,6 +31,11 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
       - run: python3 tools/registry.py check
+      # The plugins' tests, with the packages a plugin's lockfile pins.
+      - run: |
+          pipx install uv==0.13.7
+          uv export --script plugins/kubernetes/main.py -o "$RUNNER_TEMP/requirements.txt"
+          uv run --no-project --with-requirements "$RUNNER_TEMP/requirements.txt" python -m unittest discover -s tests -v
 
   publish:
     needs: check

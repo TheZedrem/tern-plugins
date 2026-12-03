@@ -1,0 +1,10 @@
+api: 1
+id: kubernetes
+name: Kubernetes
+description: Pods in the sidebar, with a shell, logs and describe
+author: TheZedrem
+version: "1.0"
+run: [uv, run, --script, main.py]
+rights: [pane_info, open_tab]
+follow_pane: true
+panels: [{id: pods, title: Kubernetes, icon: kubernetes.svg}]

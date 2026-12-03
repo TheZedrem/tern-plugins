@@ -17,6 +17,7 @@ Get new**.
 | Plugin | What it does |
 |---|---|
 | [Docker](plugins/docker/README.md) | Containers and Compose projects of the active terminal's machine in the sidebar |
+| [Kubernetes](plugins/kubernetes/README.md) | Pods of a context and namespace in the sidebar, with a shell, logs, describe and YAML. Needs [uv](https://docs.astral.sh/uv/) |
 
 A plugin is a program that runs with your rights. Tern lists a newly
 installed plugin as disabled and shows its command line before you
@@ -55,7 +56,18 @@ It fails if a version that is already published has other contents, or
 if a new version isn't higher than the published ones.
 
 Plugins that must be compiled can't be published yet: the workflow zips
-the folder as it is in git.
+the folder as it is in git. A Python plugin that needs packages is run by
+[uv](https://docs.astral.sh/uv/) instead (`run: [uv, run, --script, main.py]`):
+it names them inline in the script and commits `uv lock --script main.py`'s
+lockfile beside it, as the Kubernetes plugin does.
+
+Tests are in [`tests/`](tests/), outside the plugins' folders so they
+aren't published:
+
+```sh
+uv export --script plugins/kubernetes/main.py -o requirements.txt
+uv run --no-project --with-requirements requirements.txt python -m unittest discover -s tests -v
+```
 
 ## The signing key
 
