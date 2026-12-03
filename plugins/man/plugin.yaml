@@ -1,0 +1,15 @@
+api: 1
+id: man
+name: Man
+description: Search local manual pages and read one in a terminal split
+author: TheZedrem
+version: "1.0"
+run: [uv, run, --script, main.py]
+requires:
+  linux: [apropos, man]
+  macos: [apropos, man]
+  windows: [wsl.exe]
+rights: [pane_info, open_tab]
+follow_pane: true
+commands: [{id: search, title: Search manual pages}]
+panels: [{id: pages, title: Man pages, icon: man.svg}]

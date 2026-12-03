@@ -17,6 +17,7 @@ Get new**.
 | Plugin | What it does |
 |---|---|
 | [Docker](plugins/docker/README.md) | Containers and Compose projects of the active terminal's machine in the sidebar |
+| [Man pages](plugins/man/README.md) | Search local manual pages and open a section in a terminal split. Uses the default WSL distribution on Windows |
 | [Kubernetes](plugins/kubernetes/README.md) | Pods of a context and namespace in the sidebar, with a shell, logs, describe and YAML. Needs [uv](https://docs.astral.sh/uv/) |
 
 A plugin is a program that runs with your rights. Tern lists a newly

@@ -1,5 +1,5 @@
 ---
-status: approved       # draft | approved | implemented
+status: implemented
 phase: 5
 tasks: [T-130]
 related: [kubernetes.md, spec 0016, spec 0028, spec 0018, spec 0020, spec 0024, OQ-048]
@@ -93,8 +93,9 @@ click opens the page in a split next to the pane they were working in.
 5. **The active pane changed before the click:** Tern refuses the stale
    button by its revision (spec 0016), and the plugin redraws the same
    preview for the new pane.
-6. **No terminal pane open, or `open_tab` not granted:** the button is
-   drawn disabled with the reason (spec 0016).
+6. **Open unavailable:** without a terminal target, the preview shows the
+   reason in place of Open. With a target but without the `open_tab`
+   right, Tern disables Open and shows the missing right (spec 0016).
 
 ### Startup impact
 
