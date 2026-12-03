@@ -1,8 +1,8 @@
 ---
-status: draft        # draft | approved | implemented
+status: approved       # draft | approved | implemented
 phase: 5
 tasks: [T-130]
-related: [kubernetes.md, spec 0016, spec 0018, spec 0020, spec 0024, OQ-048]
+related: [kubernetes.md, spec 0016, spec 0028, spec 0018, spec 0020, spec 0024, OQ-048]
 ---
 
 # Spec: Man pages plugin
@@ -49,11 +49,10 @@ click opens the page in a split next to the pane they were working in.
 
 ### Model
 
-- **Run by `uv`, standard library only.** `run` is
-  `uv run --script main.py`, as for Kubernetes ([kubernetes.md](kubernetes.md)), so official
-  plugins need one runtime and Windows doesn't need a Python on `PATH`.
-  `main.py` declares no packages; `uv` installs a managed Python on
-  first start only when the machine has none.
+- **Run by `uv`, standard library only.** Every official plugin runs
+  through `uv` for now (owner, 2026-12-03): `run` is
+  `[uv, run, --script, main.py]` on every OS, and `main.py`'s inline
+  header names its Python version and no packages.
 - **This machine's pages, for every pane [load-bearing].** Linux runs
   `apropos` and `man` from `PATH`. Windows runs them in the default WSL
   distribution through `wsl.exe -e`, with no shell in between. An SSH
@@ -112,12 +111,15 @@ runs.
   not) may lack pages; `man` says so in the split.
 - macOS: `apropos` and `man` exist; no extra path (compile-only platform,
   and this plugin compiles nothing).
+- `uv` must be on `PATH`; no system Python is needed. Without `uv` the
+  plugin doesn't start, and Tern shows spec 0016's failed-spawn notice;
+  the README says so.
 
 ### Security & privacy
 
 - **Stored:** nothing. Search results live in the plugin's memory.
-- **Network:** none by the plugin. `uv`'s first start may download a
-  managed Python when the machine has none; the README says so.
+- **Network:** none by the plugin. `uv`'s first start downloads a
+  managed Python when the machine has none that fits; the README says so.
 - **Trust boundaries:** spec 0016's Tern ↔ plugin boundary, unchanged.
   `apropos` output is untrusted text: it reaches a command line only as a
   checked name and section inside an argv Tern shows in full.
@@ -136,4 +138,4 @@ runs.
 
 ## Open questions
 
-- OQ-048: the choices made on the owner's behalf.
+None. The owner accepted OQ-048 as written and approved this spec on 2026-12-03.

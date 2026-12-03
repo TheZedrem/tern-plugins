@@ -64,9 +64,11 @@ It fails if a version that is already published has other contents, or
 if a new version isn't higher than the published ones.
 
 Plugins that must be compiled can't be published yet: the workflow zips
-the folder as it is in git. A Python plugin that needs packages is run by
-[uv](https://docs.astral.sh/uv/) instead (`run: [uv, run, --script, main.py]`):
-it names them inline in the script and commits `uv lock --script main.py`'s
+the folder as it is in git. Every Python plugin is run by
+[uv](https://docs.astral.sh/uv/) (`run: [uv, run, --script, main.py]`, the
+same on every OS), so no system Python is needed. The Docker plugin still
+runs on the system's Python until its next version. A plugin that needs
+packages names them inline in the script and commits `uv lock --script main.py`'s
 lockfile beside it, as the Kubernetes plugin does.
 
 Tests are in [`tests/`](tests/), outside the plugins' folders so they
